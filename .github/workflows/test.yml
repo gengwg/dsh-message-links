@@ -1,0 +1,41 @@
+name: test
+on:
+  push:
+  pull_request:
+  # Weekly, so a new DSH `latest` or `alpha` that breaks the plugin fails a run
+  # before anyone upgrades.
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  # Upstream contract, secret-masking and discovery checks against a real DSH.
+  dsh:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dsh: ['0.2.2-rc.5', latest, alpha]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install -g @deepseek-ai/dsh@${{ matrix.dsh }} pnpm@11
+      - run: |
+          root="$(npm root -g)/@deepseek-ai/dsh"
+          echo "dsh $(node -p "require('$root/package.json').version")"
+          DSH_NODE_MODULES="$root/node_modules" DSH_BIN="$root/lib/bin.js" npm test

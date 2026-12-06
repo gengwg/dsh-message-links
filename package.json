@@ -1,0 +1,52 @@
+{
+  "name": "dsh-message-links",
+  "version": "0.1.0",
+  "description": "Clickable http(s) links in the messages you send in DSH, without unmasking credentials that secret masking hides.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "dsh",
+    "deepseek-harness",
+    "links"
+  ],
+  "author": "gengwg (https://github.com/gengwg)",
+  "homepage": "https://github.com/gengwg/dsh-message-links#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gengwg/dsh-message-links.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gengwg/dsh-message-links/issues"
+  },
+  "engines": {
+    "node": ">=22.18",
+    "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ]
+    }
+  }
+}
