@@ -2,8 +2,9 @@
 
 A [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) plugin that
 makes http(s) addresses in the messages you send clickable. Links open in a new
-browser tab. A desktop shell decides what it lets through: DSH for Linux, for
-example, opens only `https://` links in your browser.
+browser tab. A desktop shell decides what it lets through:
+[DSH for Linux](https://github.com/gengwg/dsh-linux), for example, opens
+`http://` and `https://` links in your browser and refuses other schemes.
 
 It keeps upstream's secret masking intact: a link never contains a masked value.
 When a password or token sits inside an address (`https://user:password@host`,
@@ -66,6 +67,11 @@ npm test                                     # unit tests
 DSH_NODE_MODULES=<dsh>/node_modules \
 DSH_BIN=<dsh>/lib/bin.js npm test            # plus the upstream checks
 ```
+
+## See also
+
+- [dsh-session-nav](https://github.com/gengwg/dsh-session-nav): keys for moving between sessions and workspaces.
+- [DSH for Linux](https://github.com/gengwg/dsh-linux): an unofficial Linux desktop client for DeepSeek Harness.
 
 ## License
 
