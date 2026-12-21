@@ -75,4 +75,4 @@ DSH_BIN=<dsh>/lib/bin.js npm test            # plus the upstream checks
 
 ## License
 
-MIT
+First-party code and documentation are available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), a source-available license. Third-party components retain their own licenses. Earlier versions released under MIT remain under MIT.
