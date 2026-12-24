@@ -31,6 +31,9 @@ Reload the page or restart dsh to load it. To remove it:
 - Trailing sentence punctuation and an unmatched `)` stay outside the link,
   so `(see https://example.com/a_(b)).` links `https://example.com/a_(b)`.
 - Angle brackets, quotes and CJK punctuation end an address.
+- An address with brackets, or with a quote or `|` in its query, such as
+  `?filter[status]=open`, stays text: linking the part before would open
+  another page.
 - Only in sent messages, not in queued-message previews.
 
 ## How it works

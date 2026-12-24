@@ -37,6 +37,11 @@ window.__ModuleLoader__.load({
     // next node is the password of `user:password@host`, after `=` or `&` a
     // masked query value.
     const CONTINUES = new Set([':', '=', '&', '@'])
+    // So is one stopped by a character it goes on past: `?filter[status]=open`,
+    // `/api/{id}`, or, in a query only, `q=a|b` and `q='a'` (elsewhere a quote
+    // is a closing one, or `example.com's`).
+    const CUT = /[[{]\S/y
+    const CUT_IN_QUERY = /[|'"][\p{L}\p{N}]/uy
 
     /** Length of an address once trailing punctuation and an unbalanced ")" are dropped. */
     function trimmedLength(value) {
@@ -56,6 +61,13 @@ window.__ModuleLoader__.load({
       return end
     }
 
+    /** Whether the address ending at `end` is only the first part of a longer one. */
+    function isCutOff(address, text, end) {
+      if (end === text.length) return CONTINUES.has(address.at(-1))
+      CUT.lastIndex = CUT_IN_QUERY.lastIndex = end
+      return CUT.test(text) || (address.includes('?') && CUT_IN_QUERY.test(text))
+    }
+
     /**
      * Find http(s) addresses in a text.
      * @param {string} text
@@ -64,7 +76,7 @@ window.__ModuleLoader__.load({
     function linkRanges(text) {
       const ranges = []
       for (const match of text.matchAll(ADDRESS)) {
-        if (match.index + match[0].length === text.length && CONTINUES.has(match[0].at(-1))) continue
+        if (isCutOff(match[0], text, match.index + match[0].length)) continue
         const href = match[0].slice(0, trimmedLength(match[0]))
         let url
         try { url = new URL(href) } catch { continue }
