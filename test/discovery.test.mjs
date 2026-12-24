@@ -4,9 +4,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 const bin = process.env.DSH_BIN
 const repo = new URL('..', import.meta.url).pathname
@@ -18,6 +18,14 @@ test('dsh serves the browser half of the added plugin', { skip: bin ? false : 's
   let server
   try {
     dsh(['links-ci', '--from-default-profile', 'web', '--help'])
+    // DSH refuses a plugin whose `engines.dsh` excludes it. On an alpha that is
+    // expected and says nothing about whether the plugin works, so accept it
+    // there; on a release it is what users would hit, so let it fail.
+    const dshVersion = JSON.parse(readFileSync(join(dirname(bin), '../package.json'), 'utf8')).version
+    if (dshVersion.includes('-alpha.')) {
+      const { name, version } = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8'))
+      dsh(['plugin', '--profile', 'links-ci', 'allow-version', `${name}@${version}`, '--dsh-version', dshVersion, '--accept-risk'])
+    }
     dsh(['plugin', '--profile', 'links-ci', 'add', repo])
     server = spawn(process.execPath, [bin, 'links-ci', '--no-open', '--host', '127.0.0.1', '--port', '0'], { env, stdio: ['ignore', 'pipe', 'pipe'] })
     const url = await new Promise((resolve, reject) => {

@@ -56,6 +56,23 @@ test('skips an address cut off by the end of its run', () => {
   assert.deepEqual(hrefs('https://example.com/a?b=1&'), [])
 })
 
+test('skips an address cut at a character its query or path uses', () => {
+  assert.deepEqual(hrefs('https://x.example/issues?filter[status]=open&page=2'), [])
+  assert.deepEqual(hrefs('https://x.example/issues?ids[]=1&ids[]=2'), [])
+  assert.deepEqual(hrefs('https://x.example/app/[slug]/page.tsx'), [])
+  assert.deepEqual(hrefs('https://x.example/api/{id}/items'), [])
+  assert.deepEqual(hrefs('https://x.example/search?q=a|b'), [])
+  assert.deepEqual(hrefs('https://x.example/search?name=\'x\' or https://x.example/search?name="x"'), [])
+})
+
+test('still links an address wrapped in or followed by those characters', () => {
+  assert.deepEqual(hrefs("'https://x.example/?a=1', '[https://x.example/?a=2]' {https://x.example/?a=3}"),
+    ['https://x.example/?a=1', 'https://x.example/?a=2', 'https://x.example/?a=3'])
+  assert.deepEqual(hrefs('"https://x.example/?a=1"'), ['https://x.example/?a=1'])
+  assert.deepEqual(hrefs('| https://x.example/?a=1 |https://x.example/?a=2|'), ['https://x.example/?a=1', 'https://x.example/?a=2'])
+  assert.deepEqual(hrefs("https://x.example/repo's README"), ['https://x.example/repo'])
+})
+
 test('still links an address that ends its run normally', () => {
   assert.deepEqual(hrefs('see https://example.com/'), ['https://example.com/'])
   assert.deepEqual(hrefs('see https://example.com/page.'), ['https://example.com/page'])
