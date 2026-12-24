@@ -53,13 +53,16 @@ address and draw it unmasked.
 
 ## Compatibility and upgrades
 
-DSH `>=0.2.2-rc.5 <0.3.0`. CI checks three things against the pinned release and
+DSH `>=0.2.2-rc.5 <0.4.0`. CI checks three things against the pinned release and
 against the current `latest` and `alpha`, weekly as well as on every push:
 
 - upstream still draws plain text through the keyed renderer this plugin shadows,
   and that renderer matches the version this plugin was reviewed against;
 - upstream's real secret rule plus this plugin never link or reveal a masked value;
 - a real `dsh` web server discovers the plugin and serves its browser half.
+
+The discovery check accepts an `alpha` newer than that range, so a red `alpha`
+run means something broke, not only that the range needs widening.
 
 ## Development
 
